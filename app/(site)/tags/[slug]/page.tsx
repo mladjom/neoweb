@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { ActivityFeed } from '@/components/content/ActivityFeed';
 import {
@@ -20,6 +21,8 @@ export default async function TagPage({
   params,
 }: TagPageProps) {
   const { slug } = await params;
+
+  const t = await getTranslations('public.tags');
 
   const tag = await getTagBySlug(slug);
 
@@ -53,7 +56,7 @@ export default async function TagPage({
     <div className="content-page">
       <header className="content-reading">
         <div className="meta-line">
-          <span>TAG / INDEX</span>
+          <span>{t('kicker')}</span>
           <span>{tag.slug}</span>
         </div>
 
@@ -64,7 +67,10 @@ export default async function TagPage({
         </h1>
 
         <p className="page-introduction">
-          {items.length} item{items.length === 1 ? '' : 's'} tagged &ldquo;{tag.name}&rdquo;.
+          {t('itemCount', {
+            count: items.length,
+            name: tag.name,
+          })}
         </p>
       </header>
 

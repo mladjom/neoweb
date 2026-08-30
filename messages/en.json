@@ -14,9 +14,13 @@
         "manage": "Manage",
         "done": "Done",
         "searchPlaceholder": "Search…",
+        "searchOrCreatePlaceholder": "Search or type a new name…",
         "searching": "Searching…",
         "noResults": "No results for \"{query}\".",
         "loadMore": "Load more",
+        "createNew": "Create \"{query}\"",
+        "creating": "Creating…",
+        "createError": "Couldn't create that — try again.",
         "remove": "Remove {label}",
         "moveUp": "Move {label} up",
         "moveDown": "Move {label} down"
@@ -465,6 +469,49 @@
         "altRequired": "Alt text is required unless the image is decorative.",
         "mediaInUse": "This image is in use and cannot be permanently deleted."
       }
+    },
+
+    "settings": {
+      "section": "Settings",
+      "title": "Settings",
+      "description": "Edit site copy shown on the public front-end.",
+      "cancel": "Back to dashboard",
+      "form": {
+        "homeHeadline": "Home headline",
+        "homeIntro": "Home introduction",
+        "articlesIntro": "Articles introduction",
+        "projectsIntro": "Projects introduction",
+        "notesIntro": "Notes introduction",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "saved": "Settings saved successfully.",
+        "formError": "Please correct the errors below."
+      }
+    }
+  },
+
+  "public": {
+    "home": {
+      "kicker": "NEOWEB / WORKSHOP LOG"
+    },
+    "articles": {
+      "kicker": "ARTICLES / JOURNAL",
+      "title": "Articles"
+    },
+    "projects": {
+      "kicker": "PROJECTS / WORKSHOP",
+      "title": "Projects"
+    },
+    "notes": {
+      "kicker": "NOTES / LOG",
+      "title": "Notes"
+    },
+    "categories": {
+      "kicker": "CATEGORY / INDEX"
+    },
+    "tags": {
+      "kicker": "TAG / INDEX",
+      "itemCount": "{count, plural, one {# item} other {# items}} tagged “{name}”."
     }
   }
 }

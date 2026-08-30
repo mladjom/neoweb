@@ -221,12 +221,16 @@ PostgreSQL 17 is the source of truth. Schema is SQL-first — SQL migrations are
 
 ### Migrations, in order
 
-    001_initial_schema.sql     users, articles, projects, notes, categories, tags,
-                                media, all junction tables, indexes
-    002_auth_sessions.sql      session storage
-    003_notes_integration.sql  article_notes, project_notes junction tables
-    004_media_pipeline.sql     thumb_path column, alt_text NOT NULL DEFAULT '',
-                                mime_type CHECK ('image/webp')
+    001_schema.sql                    users, sessions, articles, projects, notes,
+                                       categories, tags, media, media_variants,
+                                       media_redirects, all junction tables, indexes
+    002_complete_crud.sql              deleted_at + partial unique slug indexes
+                                       (soft-delete support) on articles/projects/
+                                       notes/categories/tags
+    003_project_publish_status.sql     publish_status (draft/published/archived) on
+                                       projects, independent of its lifecycle status
+    004_settings.sql                   settings table (key/locale/value) for
+                                       editable site copy
 
 Applied via:
 
@@ -406,7 +410,13 @@ Order changes when real implementation reveals a better dependency — this list
 
 ## i18n
 
-`next-intl`, `messages/en.json`, one namespace per admin section (`admin.articles`, `admin.projects`, `admin.categories`, `admin.tags`, `admin.media`, ...). `scripts/i18n-audit.ts` exists to catch missing keys — worth running before considering any admin section "done," since `next-intl` fails loudly (`MISSING_MESSAGE` errors, real 500s) rather than silently rendering blank, and this has caused several real debugging detours this project already. Translation content itself (non-English locales) intentionally deferred — English-only for now, revisit when there's an actual second-language need.
+`next-intl`, `messages/en.json`, one namespace per admin section (`admin.articles`, `admin.projects`, `admin.categories`, `admin.tags`, `admin.media`, `admin.settings`, ...). `scripts/i18n-audit.ts` exists to catch missing keys — worth running before considering any admin section "done," since `next-intl` fails loudly (`MISSING_MESSAGE` errors, real 500s) rather than silently rendering blank, and this has caused several real debugging detours this project already.
+
+The public front-end (`app/(site)/`) also uses `next-intl` now, under a `public.*` namespace (`public.articles`, `public.projects`, ...) — short UI labels only (kicker text, section titles). Longer editorial copy (page-introduction paragraphs) deliberately does **not** live in `messages/en.json` — it's in the `settings` table instead (see below), since that's content the site owner edits, not a string a translator would localize. Both public and admin translations stay English-only for now — no locale switcher, no routing changes; real translations for a second language are mostly an insertion into `en.json` (and, for editable copy, more `settings` rows) away when actually needed.
+
+### Settings table
+
+Generic key/value store (`settings(key, locale, value)`, composite primary key) for editable site copy that shouldn't require a redeploy to change — currently the Home/Articles/Projects/Notes page-introduction paragraphs and Home's headline. `locale` defaults to `'en'` and is part of the key even though nothing switches locale yet, specifically so a real second language later is new rows, not a schema change. Edited via `/admin/settings` — one page, one form, no list/CRUD (settings are fixed keys, not user-created records). Public pages fall back to a hardcoded default (the original copy) if a key is ever missing, so a fresh install never renders blank before the settings page has been visited.
 
 ## Development principles
 

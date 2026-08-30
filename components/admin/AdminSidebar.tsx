@@ -12,6 +12,7 @@ import {
   FolderTree,
   Tag,
   Image as ImageIcon,
+  Settings,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { href: '/admin/categories', key: 'categories.section', Icon: FolderTree },
   { href: '/admin/tags', key: 'tags.section', Icon: Tag },
   { href: '/admin/media', key: 'media.section', Icon: ImageIcon },
+  { href: '/admin/settings', key: 'settings.section', Icon: Settings },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {

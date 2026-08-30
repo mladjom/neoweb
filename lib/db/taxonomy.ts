@@ -1,4 +1,5 @@
 import { db } from './client';
+import { slugify } from '@/lib/utils/slugify';
 import type {
   ArticleRow,
   CategoryRow,
@@ -217,6 +218,28 @@ export async function createCategory(params: {
   return result.rows[0];
 }
 
+/**
+ * Used by AdminRelationPicker's "create new" affordance — resolves a
+ * typed name to an existing active (top-level) category with the same
+ * slug if one exists, or creates a new one. A soft-deleted category
+ * with a matching slug doesn't count as "already exists" here: the
+ * partial unique index allows the new insert, so this creates a
+ * distinct active row rather than silently reattaching a trashed one.
+ */
+export async function getOrCreateCategoryByName(
+  name: string,
+): Promise<{ category: CategoryRow; created: boolean }> {
+  const slug = slugify(name);
+  const existing = await getCategoryBySlug(slug);
+
+  if (existing && existing.deleted_at === null) {
+    return { category: existing, created: false };
+  }
+
+  const category = await createCategory({ name, slug });
+  return { category, created: true };
+}
+
 
 export async function getTagById(
   id: string,
@@ -350,6 +373,25 @@ export async function createTag(params: {
   );
 
   return result.rows[0];
+}
+
+/**
+ * Used by AdminRelationPicker's "create new" affordance — same
+ * resolve-or-create logic as getOrCreateCategoryByName, see there for
+ * why a soft-deleted match doesn't count as "already exists".
+ */
+export async function getOrCreateTagByName(
+  name: string,
+): Promise<{ tag: TagRow; created: boolean }> {
+  const slug = slugify(name);
+  const existing = await getTagBySlug(slug);
+
+  if (existing && existing.deleted_at === null) {
+    return { tag: existing, created: false };
+  }
+
+  const tag = await createTag({ name, slug });
+  return { tag, created: true };
 }
 
 export async function getCategoryArticles(

@@ -422,6 +422,7 @@ export default async function EditProjectPage({
             sublabel: category.slug,
           }))}
           emptyMessage={t('form.noCategories')}
+          creatable
         />
 
         <AdminRelationPicker
@@ -434,6 +435,7 @@ export default async function EditProjectPage({
             sublabel: tag.slug,
           }))}
           emptyMessage={t('form.noTags')}
+          creatable
         />
 
         <AdminRelationPicker

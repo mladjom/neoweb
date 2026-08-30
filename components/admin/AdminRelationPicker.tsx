@@ -14,6 +14,8 @@ import {
   type NonMediaRelationEntityType,
 } from '@/lib/relations/search-action';
 
+import { createRelationItem } from '@/lib/relations/create-action';
+
 import type { RelationItem } from '@/lib/db/types';
 
 type AdminRelationPickerProps = {
@@ -22,6 +24,11 @@ type AdminRelationPickerProps = {
   label: string;
   initialSelected: RelationItem[];
   emptyMessage: string;
+  // Only pass true for types createRelationItem actually supports
+  // (category/tag) — the server action rejects anything else anyway,
+  // but this keeps the "create new" affordance from appearing on
+  // pickers where it can't work.
+  creatable?: boolean;
 };
 
 export default function AdminRelationPicker({
@@ -30,6 +37,7 @@ export default function AdminRelationPicker({
   label,
   initialSelected,
   emptyMessage,
+  creatable = false,
 }: AdminRelationPickerProps) {
   const t = useTranslations(
     'admin.common.relationPicker',
@@ -60,6 +68,12 @@ export default function AdminRelationPicker({
 
   const [isPending, startTransition] =
     useTransition();
+
+  const [isCreating, setIsCreating] =
+    useState(false);
+
+  const [createError, setCreateError] =
+    useState<string | null>(null);
 
   const debounceRef = useRef<
     ReturnType<typeof setTimeout> | undefined
@@ -135,6 +149,46 @@ export default function AdminRelationPicker({
     );
   }
 
+  async function handleCreate() {
+    if (type !== 'category' && type !== 'tag') {
+      return;
+    }
+
+    const name = query.trim();
+
+    if (!name) {
+      return;
+    }
+
+    setCreateError(null);
+    setIsCreating(true);
+
+    try {
+      const result = await createRelationItem({
+        type,
+        name,
+      });
+
+      setSelected((prev) => {
+        const next = new Map(prev);
+        next.set(result.item.id, result.item);
+        return next;
+      });
+
+      setResults((prev) =>
+        prev.filter(
+          (item) => item.id !== result.item.id,
+        ),
+      );
+
+      setQuery('');
+    } catch {
+      setCreateError(t('createError'));
+    } finally {
+      setIsCreating(false);
+    }
+  }
+
   return (
     <section className="admin-relation-picker">
       <h2>{label}</h2>
@@ -204,7 +258,9 @@ export default function AdminRelationPicker({
           <input
             type="text"
             placeholder={t(
-              'searchPlaceholder',
+              creatable
+                ? 'searchOrCreatePlaceholder'
+                : 'searchPlaceholder',
             )}
             value={query}
             onChange={(event) =>
@@ -227,6 +283,34 @@ export default function AdminRelationPicker({
                   query,
                 })}
               </p>
+            )}
+
+          {creatable &&
+            !isPending &&
+            query.trim() !== '' && (
+              <div className="admin-relation-picker__create">
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  disabled={isCreating}
+                  onClick={handleCreate}
+                >
+                  {isCreating
+                    ? t('creating')
+                    : t('createNew', {
+                        query: query.trim(),
+                      })}
+                </button>
+
+                {createError && (
+                  <p
+                    className="field-error"
+                    role="alert"
+                  >
+                    {createError}
+                  </p>
+                )}
+              </div>
             )}
 
           <ul className="admin-relation-picker__results">

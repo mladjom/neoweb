@@ -138,3 +138,10 @@ export type MediaPickerItem = {
   altText: string;
   caption?: string;
 };
+
+export type SettingRow = {
+  key: string;
+  locale: string;
+  value: string;
+  updated_at: Date;
+};

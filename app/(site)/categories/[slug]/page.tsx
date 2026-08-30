@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { ActivityFeed } from '@/components/content/ActivityFeed';
 import {
@@ -21,6 +22,8 @@ export default async function CategoryPage({
   params,
 }: CategoryPageProps) {
   const { slug } = await params;
+
+  const t = await getTranslations('public.categories');
 
   const category = await getCategoryBySlug(slug);
 
@@ -55,7 +58,7 @@ export default async function CategoryPage({
     <div className="content-page">
       <header className="content-reading">
         <div className="meta-line">
-          <span>CATEGORY / INDEX</span>
+          <span>{t('kicker')}</span>
           <span>{category.slug}</span>
         </div>
 
