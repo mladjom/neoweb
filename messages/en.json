@@ -1,0 +1,461 @@
+{
+  "admin": {
+    "title": "Dashboard",
+    "welcomeBack": "Welcome back, {name}.",
+
+    "common": {
+      "brand": "Neoweb",
+      "nav": {
+        "label": "Admin navigation",
+        "dashboard": "Dashboard",
+        "logout": "Log out"
+      },
+      "relationPicker": {
+        "manage": "Manage",
+        "done": "Done",
+        "searchPlaceholder": "Search…",
+        "searching": "Searching…",
+        "noResults": "No results for \"{query}\".",
+        "loadMore": "Load more",
+        "remove": "Remove {label}",
+        "moveUp": "Move {label} up",
+        "moveDown": "Move {label} down"
+      }
+    },
+
+    "dashboard": {
+      "stats": {
+        "articles": "Articles",
+        "projects": "Projects",
+        "notes": "Notes",
+        "categories": "Categories",
+        "tags": "Tags",
+        "media": "Media"
+      }
+    },
+
+    "articles": {
+      "section": "Articles",
+      "title": "Articles",
+      "description": "Write and manage articles.",
+      "new": "New article",
+      "newDescription": "Write a new article.",
+      "edit": "Edit article",
+      "editDescription": "Update the article and its relationships.",
+      "cancel": "Cancel",
+      "create": "Create article",
+      "saveChanges": "Save changes",
+      "form": {
+        "article": "Article",
+        "title": "Title",
+        "slug": "Slug",
+        "excerpt": "Excerpt",
+        "content": "Content",
+        "markdown": {
+          "source": "Source",
+          "preview": "Preview",
+          "empty": "Nothing to preview."
+        },
+        "publishing": "Publishing",
+        "status": "Status",
+        "metadata": "Metadata",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "publishedAt": "Published",
+        "projects": "Projects",
+        "categories": "Categories",
+        "tags": "Tags",
+        "notes": "Notes",
+        "noProjects": "No projects available.",
+        "noCategories": "No categories available.",
+        "noTags": "No tags available.",
+        "noNotes": "No notes available.",
+        "saved": "Article saved successfully.",
+        "saving": "Saving…",
+        "formError": "Please correct the errors below.",
+        "save": "Save changes"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "list": {
+        "title": "Title",
+        "status": "Status",
+        "published": "Published",
+        "updated": "Updated",
+        "noArticles": "No articles found.",
+        "actions": "Actions",
+        "edit": "Edit",
+        "deletedAt": "Deleted",
+        "softDelete": "Delete",
+        "restore": "Restore",
+        "hardDelete": "Permanently delete",
+        "restored": "Article restored.",
+        "restoreSlugConflict": "Couldn't restore — another active article already uses this slug.",
+        "confirmHardDelete": "Permanently delete \"{name}\"? This cannot be undone.",
+        "noDeletedArticles": "No deleted articles.",
+        "deletedBadge": "Deleted"
+      },
+      "errors": {
+        "titleRequired": "Title is required.",
+        "slugRequired": "Slug is required.",
+        "invalidStatus": "Invalid article status.",
+        "notFound": "This article could not be found."
+      },
+      "filters": {
+        "label": "Show",
+        "active": "Current",
+        "all": "All",
+        "trash": "Trash"
+      }
+    },
+
+    "projects": {
+      "section": "Projects",
+      "title": "Projects",
+      "description": "Manage projects and their status.",
+      "new": "New project",
+      "newDescription": "Create a project and associate content with it.",
+      "edit": "Edit project",
+      "editDescription": "Update the project and its relationships.",
+      "cancel": "Cancel",
+      "create": "Create project",
+      "saveChanges": "Save changes",
+      "form": {
+        "project": "Project",
+        "name": "Name",
+        "slug": "Slug",
+        "shortDescription": "Short description",
+        "description": "Description",
+        "lifecycle": "Lifecycle",
+        "status": "Status",
+        "dates": "Dates",
+        "startedAt": "Started",
+        "completedAt": "Completed",
+        "metadata": "Metadata",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "articles": "Articles",
+        "categories": "Categories",
+        "tags": "Tags",
+        "notes": "Notes",
+        "noArticles": "No articles available.",
+        "noCategories": "No categories available.",
+        "noTags": "No tags available.",
+        "noNotes": "No notes available.",
+        "cover": "Cover image",
+        "noCover": "No cover image selected.",
+        "gallery": "Gallery",
+        "noGallery": "No gallery images.",
+        "markdown": {
+          "source": "Source",
+          "preview": "Preview",
+          "empty": "Nothing to preview.",
+          "insertMedia": "Insert media",
+          "mediaSearchPlaceholder": "Search media…",
+          "mediaSearching": "Searching…",
+          "mediaNoResults": "No media found."
+        },
+        "saved": "Project saved successfully.",
+        "saving": "Saving…",
+        "formError": "Please correct the errors below.",
+        "save": "Save changes"
+      },
+      "status": {
+        "idea": "Idea",
+        "active": "Active",
+        "paused": "Paused",
+        "completed": "Completed",
+        "abandoned": "Abandoned"
+      },
+      "list": {
+        "cover": "Cover",
+        "name": "Name",
+        "status": "Status",
+        "started": "Started",
+        "completed": "Completed",
+        "updated": "Updated",
+        "noProjects": "No projects found.",
+        "actions": "Actions",
+        "edit": "Edit",
+        "deletedAt": "Deleted",
+        "softDelete": "Delete",
+        "restore": "Restore",
+        "hardDelete": "Permanently delete",
+        "restored": "Project restored.",
+        "restoreSlugConflict": "Couldn't restore — another active project already uses this slug.",
+        "confirmHardDelete": "Permanently delete \"{name}\"? This cannot be undone.",
+        "noDeletedProjects": "No deleted projects.",
+        "title": "Projects",
+        "deletedBadge": "Deleted"
+      },
+      "errors": {
+        "completedBeforeStarted": "Completed date cannot be before started date.",
+        "slugTaken": "That slug is already in use.",
+        "notFound": "This project could not be found.",
+        "nameRequired": "Name is required.",
+        "slugRequired": "Slug is required.",
+        "invalidStatus": "Invalid project status."
+      },
+      "filters": {
+        "label": "Show",
+        "active": "Current",
+        "all": "All",
+        "trash": "Trash"
+      }
+    },
+
+    "notes": {
+      "section": "Notes",
+      "title": "Notes",
+      "description": "Manage standalone notes.",
+      "new": "New note",
+      "newDescription": "Write a new note.",
+      "edit": "Edit note",
+      "editDescription": "Update the note.",
+      "cancel": "Cancel",
+      "create": "Create note",
+      "saveChanges": "Save changes",
+      "form": {
+        "note": "Note",
+        "title": "Title",
+        "slug": "Slug",
+        "content": "Content",
+        "markdown": {
+          "source": "Source",
+          "preview": "Preview",
+          "empty": "Nothing to preview."
+        },
+        "publishing": "Publishing",
+        "status": "Status",
+        "metadata": "Metadata",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "saved": "Note saved successfully.",
+        "saving": "Saving…",
+        "formError": "Please correct the errors below.",
+        "save": "Save changes"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "list": {
+        "title": "Title",
+        "status": "Status",
+        "published": "Published",
+        "updated": "Updated",
+        "slug": "Slug",
+        "noNotes": "No notes found.",
+        "actions": "Actions",
+        "edit": "Edit",
+        "deletedAt": "Deleted",
+        "softDelete": "Delete",
+        "restore": "Restore",
+        "hardDelete": "Permanently delete",
+        "restored": "Note restored.",
+        "restoreSlugConflict": "Couldn't restore — another active note already uses this slug.",
+        "confirmHardDelete": "Permanently delete \"{name}\"? This cannot be undone.",
+        "noDeletedNotes": "No deleted notes.",
+        "deletedBadge": "Deleted"
+      },
+      "errors": {
+        "titleRequired": "Title is required.",
+        "slugRequired": "Slug is required.",
+        "invalidStatus": "Invalid note status.",
+        "notFound": "This note could not be found."
+      },
+      "filters": {
+        "label": "Show",
+        "active": "Current",
+        "all": "All",
+        "trash": "Trash"
+      }
+    },
+
+    "categories": {
+      "section": "Categories",
+      "title": "Categories",
+      "description": "Organize content into categories.",
+      "new": "New category",
+      "newDescription": "Create a category.",
+      "edit": "Edit category",
+      "editDescription": "Update the category and its hierarchy.",
+      "cancel": "Cancel",
+      "create": "Create category",
+      "saveChanges": "Save changes",
+      "form": {
+        "category": "Category",
+        "name": "Name",
+        "slug": "Slug",
+        "description": "Description",
+        "hierarchy": "Hierarchy",
+        "parent": "Parent category",
+        "noParent": "No parent (top level)",
+        "metadata": "Metadata",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "saved": "Category saved successfully.",
+        "saving": "Saving…",
+        "formError": "Please correct the errors below.",
+        "save": "Save changes"
+      },
+      "list": {
+        "name": "Name",
+        "parent": "Parent",
+        "updated": "Updated",
+        "noCategories": "No categories found.",
+        "actions": "Actions",
+        "edit": "Edit",
+        "deletedAt": "Deleted",
+        "softDelete": "Delete",
+        "restore": "Restore",
+        "hardDelete": "Permanently delete",
+        "restored": "Category restored.",
+        "restoreSlugConflict": "Couldn't restore — another active category already uses this slug.",
+        "confirmHardDelete": "Permanently delete \"{name}\"? This cannot be undone.",
+        "noDeletedCategories": "No deleted categories.",
+        "deletedBadge": "Deleted",
+        "deletePromoteChildren": "Delete, promote children",
+        "deleteTrashChildren": "Delete, trash children too",
+        "confirmDeletePromoteChildren": "Delete \"{name}\"? Its {count} child categories will be promoted to top-level.",
+        "confirmDeleteTrashChildren": "Delete \"{name}\" and its {count} child categories? They'll all move to trash together, recoverable from there.",
+        "hardDeletePromoteChildren": "Permanently delete, promote children",
+        "hardDeleteTrashChildren": "Permanently delete, trash children",
+        "hardDeleteWithChildren": "Permanently delete with children",
+        "confirmHardDeletePromoteChildren": "Permanently delete \"{name}\"? Its {count} child categories will be promoted to top-level. This cannot be undone.",
+        "confirmHardDeleteTrashChildren": "Permanently delete \"{name}\"? Its {count} child categories will move to trash. This cannot be undone for \"{name}\".",
+        "confirmHardDeleteWithChildren": "Permanently delete \"{name}\" AND its {count} child categories? This cannot be undone for any of them."
+      },
+      "errors": {
+        "nameRequired": "Name is required.",
+        "slugRequired": "Slug is required.",
+        "notFound": "This category could not be found.",
+        "selfReference": "A category can't be its own parent."
+      },
+      "filters": {
+        "label": "Show",
+        "active": "Current",
+        "all": "All",
+        "trash": "Trash"
+      }
+    },
+
+    "tags": {
+      "section": "Tags",
+      "title": "Tags",
+      "description": "Manage tags used across content.",
+      "new": "New tag",
+      "newDescription": "Create a tag.",
+      "edit": "Edit tag",
+      "editDescription": "Update the tag.",
+      "cancel": "Cancel",
+      "create": "Create tag",
+      "saveChanges": "Save changes",
+      "form": {
+        "tag": "Tag",
+        "name": "Name",
+        "slug": "Slug",
+        "metadata": "Metadata",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "saved": "Tag saved successfully.",
+        "saving": "Saving…",
+        "formError": "Please correct the errors below.",
+        "save": "Save changes"
+      },
+      "list": {
+        "name": "Name",
+        "updated": "Updated",
+        "noTags": "No tags found.",
+        "actions": "Actions",
+        "edit": "Edit",
+        "deletedAt": "Deleted",
+        "softDelete": "Delete",
+        "restore": "Restore",
+        "hardDelete": "Permanently delete",
+        "restored": "Tag restored.",
+        "restoreSlugConflict": "Couldn't restore — another active tag already uses this slug.",
+        "confirmHardDelete": "Permanently delete \"{name}\"? This cannot be undone.",
+        "noDeletedTags": "No deleted tags.",
+        "deletedBadge": "Deleted"
+      },
+      "errors": {
+        "nameRequired": "Name is required.",
+        "slugRequired": "Slug is required.",
+        "notFound": "This tag could not be found."
+      },
+      "filters": {
+        "label": "Show",
+        "active": "Current",
+        "all": "All",
+        "trash": "Trash"
+      }
+    },
+
+    "media": {
+      "section": "Media",
+      "title": "Media",
+      "description": "Upload and manage images.",
+      "new": "New media",
+      "newDescription": "Upload and describe a new image.",
+      "edit": "Edit media",
+      "cancel": "Cancel",
+      "filters": {
+        "label": "Show",
+        "active": "Current",
+        "all": "All",
+        "trash": "Trash"
+      },
+      "form": {
+        "upload": "Upload",
+        "details": "Details",
+        "file": "File",
+        "title": "Title",
+        "slug": "Slug",
+        "altText": "Alt text",
+        "isDecorative": "Decorative — no alt text needed",
+        "caption": "Caption",
+        "submit": "Upload",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "saved": "Media saved successfully.",
+        "formError": "Please correct the errors below.",
+        "metadata": "Metadata",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "usage": "Used in",
+        "usageNone": "Not currently used",
+        "usageCount": "{articles} article(s), {projects} project(s)"
+      },
+      "list": {
+        "noMedia": "No media uploaded yet.",
+        "noDeletedMedia": "No deleted media.",
+        "noThumbnail": "No thumbnail",
+        "decorative": "Decorative (no alt text)",
+        "deleted": "Deleted",
+        "restored": "Media restored.",
+        "restore": "Restore",
+        "copy": "Copy",
+        "copied": "Copied!",
+        "softDelete": "Delete",
+        "hardDelete": "Permanently delete",
+        "confirmHardDelete": "Permanently delete \"{name}\"? This cannot be undone."
+      },
+      "errors": {
+        "fileRequired": "Please choose a file.",
+        "fileTooLarge": "That file is too large (12MB max).",
+        "unsupportedType": "That file type isn't supported.",
+        "unreadableImage": "That file couldn't be read as an image.",
+        "processingFailed": "Something went wrong processing that image.",
+        "slugRequired": "A slug is required.",
+        "slugTaken": "That slug is already in use.",
+        "altRequired": "Alt text is required unless the image is decorative.",
+        "mediaInUse": "This image is in use and cannot be permanently deleted."
+      }
+    }
+  }
+}

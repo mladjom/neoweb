@@ -1,0 +1,1655 @@
+/* ============================================================
+   neoweb admin — admin-only styles
+
+   Adds ONLY what globals.css doesn't already cover: shell
+   layout, page-heading, tabs, form-section cards, the two
+   pickers, markdown editor, media grid, and table row extras.
+   Never redefines a :root token or a base element rule — those
+   live in globals.css.
+
+   Radius usage follows globals.css's two-step scale (see the
+   design spec, 2026-08-28, refined 2026-08-29 against
+   principles.design's real radius tokens — borders define edges
+   now, not shadow):
+     --radius-sm  (2px)  chips, badges, inputs, table row-actions
+     --radius-md  (6px)  the biggest radius anything gets — cards,
+                          buttons, form sections, pickers, media
+                          cards, thumbnails
+
+   Every card-like surface pairs --radius-md with a 1px
+   var(--color-border-hairline) (or var(--color-border) where it
+   needs to read more definitely as an edge) instead of
+   box-shadow: var(--shadow-surface) — that shadow was a 2%
+   ambient tint, invisible on most monitors, which is why
+   everything used to read as flat gray mush. var(--shadow-elevated)
+   is kept for the one truly floating element (the account-menu
+   popover).
+   ============================================================ */
+
+/* ============================================================
+   Shell layout
+   Mobile-first: base styles are the phone layout (fixed bottom
+   tab bar, no sidebar gutter). --admin-tab-bar-height / the
+   min-width: 60rem block below switch it to the desktop layout
+   (floating sidebar column). See the "Sidebar" block for why —
+   this isn't a shrunk desktop drawer, it's a real mobile nav
+   pattern with its own shape.
+   ============================================================ */
+
+.admin-shell {
+  --admin-tab-bar-height: 4rem;
+
+  display: flex;
+  min-height: 100dvh;
+  max-width: var(--canvas-width);
+  margin-inline: auto;
+}
+
+.admin-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-main {
+  flex: 1;
+  width: 100%;
+  padding: var(--space-lg) var(--space-lg)
+    calc(var(--admin-tab-bar-height) + var(--space-lg) + env(safe-area-inset-bottom));
+}
+
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 60rem) {
+  .admin-main {
+    padding: var(--space-xl);
+  }
+}
+
+/* ============================================================
+   Sidebar / bottom tab bar
+   One nav (same NAV_ITEMS, same markup) styled completely
+   differently per breakpoint via CSS, not two components.
+
+   Mobile (base) — a fixed, frosted bottom tab bar. Icon-only,
+   thumb-reachable, safe-area aware — a native mobile nav shape,
+   not a shrunk-down desktop sidebar.
+
+   Desktop (min-width: 60rem) — flush to the viewport's top,
+   bottom, and left edge: no margin, no radius, no shadow. (The
+   earlier "floating island" — margin on every side, rounded
+   corners, drop shadow — is exactly what read as unfinished; a
+   sidebar is structure, not a card.)
+
+   Redesigned 2026-08-29: dropped the solid ink-navy fill for a
+   light, border-defined shell — checked against principles.design's
+   real extracted palette (almost entirely neutral, one accent used
+   sparingly) and found the dark block was the one place in the
+   whole admin that used color as a bold shape rather than as a
+   restrained accent, out of step with every other panel here
+   (cards, header, tables), which are all light surfaces separated
+   by a 1px border. Same surface as the page, a right border for
+   separation, neutral text, brand-colored text + a left accent
+   rail on the active item — the accent is the only color that
+   appears, same as everywhere else. Icon and label share one
+   color via currentColor, and every row uses the same fixed icon
+   box and padding, so nothing drifts left or right between items.
+   ============================================================ */
+
+.admin-sidebar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+
+  height: var(--admin-tab-bar-height);
+
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--color-border-hairline);
+
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.admin-sidebar__nav {
+  height: 100%;
+}
+
+.admin-sidebar__nav ul {
+  height: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-2xs);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.admin-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-text-faint);
+  text-decoration: none;
+}
+
+.admin-sidebar__link svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.admin-sidebar__link.is-active {
+  color: var(--color-brand-text);
+}
+
+/* Small dot beneath the active icon — the only active indicator
+   on mobile, since there's no room for a rail or label here. */
+.admin-sidebar__link.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0.375rem;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+}
+
+.admin-sidebar__link span {
+  /* Icon-only below the desktop breakpoint — six labels don't
+     fit a thumb-width tab bar. Screen-reader text instead. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 60rem) {
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 14rem;
+    height: 100dvh;
+    flex-shrink: 0;
+    margin: 0;
+
+    background: var(--color-surface);
+    color: var(--color-text);
+
+    border-top: none;
+    border-right: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding-bottom: 0;
+  }
+
+  .admin-sidebar__nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    padding: var(--space-lg) 0;
+  }
+
+  .admin-sidebar__nav ul {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--space-2xs);
+    padding: 0;
+  }
+
+  .admin-sidebar__link {
+    justify-content: flex-start;
+    gap: var(--space-sm);
+
+    padding: var(--space-sm) var(--space-md) var(--space-sm) calc(var(--space-md) - 2px);
+    border-left: 2px solid transparent;
+
+    color: var(--color-text-soft);
+
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .admin-sidebar__link:hover {
+    color: var(--color-text);
+  }
+
+  .admin-sidebar__link.is-active {
+    color: var(--color-brand-text);
+    font-weight: var(--font-weight-semibold);
+    border-left-color: var(--color-brand);
+  }
+
+  .admin-sidebar__link.is-active::after {
+    content: none;
+  }
+
+  .admin-sidebar__link span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: nowrap;
+  }
+}
+
+/* ============================================================
+   Header (brand + account menu)
+   Scrolls with the page (not sticky, per feedback 2026-08-29) —
+   var(--color-page) background is kept anyway so it still reads
+   as part of the canvas rather than a separate white bar.
+   ============================================================ */
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-page);
+}
+
+@media (min-width: 60rem) {
+  .admin-header {
+    padding: var(--space-md) var(--space-xl);
+  }
+}
+
+/* A wordmark alone read as a nav label, not a product identity —
+   pairing it with a small monogram badge is the smallest step
+   that reads as an actual logo lockup rather than plain text. The
+   badge is a solid brand fill (unlike the sidebar, this is a
+   single small mark, not a whole surface, so filled color reads
+   as an icon rather than as the bold-block treatment removed
+   elsewhere). Monogram is derived from the translated brand name,
+   not hardcoded, so it still works if that string ever changes. */
+.admin-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.admin-header__brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+
+  color: var(--color-text-on-brand);
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+
+.admin-header__brand-text {
+  color: var(--color-brand-text);
+
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.admin-user-menu {
+  position: relative;
+}
+
+.admin-user-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  padding: var(--space-2xs) var(--space-sm);
+
+  color: var(--color-text-soft);
+  font-size: var(--font-size-xs);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.admin-user-menu__trigger:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.admin-user-menu__name {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-user-menu__popover {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  z-index: var(--z-dropdown);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+
+  min-width: 11rem;
+  padding: var(--space-sm);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+}
+
+.admin-user-menu__popover-name {
+  margin: 0 0 var(--space-2xs);
+  padding-bottom: var(--space-2xs);
+
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.admin-user-menu__logout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  width: 100%;
+  padding: var(--space-xs) var(--space-xs);
+
+  color: var(--color-text-soft);
+  font-size: var(--font-size-sm);
+  text-align: left;
+
+  border-radius: var(--radius-sm);
+}
+
+.admin-user-menu__logout:hover {
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+}
+
+/* ============================================================
+   Footer
+   Hidden below the desktop breakpoint — low-value content that
+   would otherwise sit awkwardly just above the fixed tab bar.
+   ============================================================ */
+
+.admin-footer {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .admin-footer {
+    display: block;
+    padding: var(--space-md) var(--space-xl);
+
+    color: var(--color-text-soft);
+    font-size: var(--font-size-xs);
+    text-align: center;
+  }
+}
+
+/* ============================================================
+   Login
+   Standalone route (outside .admin-shell — see
+   app/admin/layout.tsx / (dashboard)/layout.tsx split) — a
+   centered card on the page background, reusing the same
+   surface/shadow/radius language as .admin-form-section rather
+   than inventing a new visual system for one page.
+   ============================================================ */
+
+.admin-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100dvh;
+  padding: var(--space-lg);
+
+  background: var(--color-page);
+}
+
+.admin-login__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--space-xl);
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.admin-login__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.admin-login__brand {
+  margin: 0 0 var(--space-sm);
+
+  color: var(--color-brand-text);
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.admin-login__header h1 {
+  margin: 0;
+}
+
+.admin-login__header p {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-sm);
+}
+
+.admin-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.admin-login__form .button {
+  margin-top: var(--space-2xs);
+}
+
+/* ============================================================
+   Page heading (AdminPageHeader)
+   ============================================================ */
+
+.admin-page__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.admin-page__heading p {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+/* Page titles are the one place that earns --font-size-3xl: checked
+   against WRI's real extracted type scale, which keeps confident,
+   distinct steps at the top instead of collapsing every heading into
+   one size. Everywhere else (form sections, dialogs) stays on the
+   base h1 rule (--font-size-lg) — this is a title-specific bump, not
+   a change to the heading scale itself. */
+.admin-page__heading h1 {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-3xl);
+}
+
+/* Breadcrumb-as-title (AdminPageHeader's `parent` prop) — the
+   parent segment reads as a link back to the list (brand-text,
+   lighter weight), the current segment stays h1's own bold/dark
+   default. One heading element, not a separate nav — matches the
+   reference, where the page title itself doubles as the trail. */
+.admin-page__title-parent {
+  color: var(--color-brand-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.admin-page__title-parent:hover {
+  text-decoration: underline;
+}
+
+.admin-page__title-sep {
+  color: var(--color-text-faint);
+  font-weight: var(--font-weight-regular);
+}
+
+.admin-page__actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Dashboard home — stat tiles
+   Reuses .admin-form-section's own surface/shadow/radius
+   language rather than a new visual system for one page.
+   ============================================================ */
+
+.admin-dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-lg);
+}
+
+.stat-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+
+  padding: var(--space-lg);
+
+  color: inherit;
+  text-decoration: none;
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.stat-tile:hover {
+  border-color: var(--color-text);
+  transform: translateY(-2px);
+}
+
+.stat-tile__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Decorative-only tint per content type — no semantic meaning
+   (this isn't status/warning/error), just visual variety instead
+   of six identical monochrome tiles. Reuses existing tokens
+   rather than inventing a parallel palette. */
+.stat-tile__icon--brand {
+  color: var(--color-brand-text);
+  background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface));
+}
+
+.stat-tile__icon--blue {
+  color: var(--color-accent-blue-text);
+  background: color-mix(in srgb, var(--color-accent-blue) 16%, var(--color-surface));
+}
+
+.stat-tile__icon--success {
+  color: var(--color-success-text);
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
+}
+
+.stat-tile__icon--info {
+  color: var(--color-info-text);
+  background: color-mix(in srgb, var(--color-info) 20%, var(--color-surface));
+}
+
+.stat-tile__icon--warning {
+  color: var(--color-warning-text);
+  background: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface));
+}
+
+.stat-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.stat-tile__count {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.stat-tile__label {
+  color: var(--color-text-soft);
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+
+.admin-tabs {
+  display: flex;
+  gap: var(--space-lg);
+
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.admin-tabs__item {
+  padding: var(--space-2xs) 0;
+
+  color: var(--color-text-soft);
+  text-decoration: none;
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+
+  border-bottom: 2px solid transparent;
+}
+
+.admin-tabs__item:hover {
+  color: var(--color-text);
+}
+
+.admin-tabs__item--active {
+  color: var(--color-brand-text);
+  border-bottom-color: var(--color-brand);
+}
+
+/* ============================================================
+   Form / status banners
+   ============================================================ */
+
+.form-success,
+.form-error {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.form-success {
+  color: var(--color-success-text);
+  background: rgba(39, 159, 81, 0.1);
+  border-color: var(--color-success-text);
+}
+
+.form-error {
+  color: var(--color-danger-text);
+  background: rgba(255, 57, 43, 0.08);
+  border-color: var(--color-danger-text);
+}
+
+.admin-form__error-summary {
+  padding: var(--space-sm) var(--space-md);
+
+  color: var(--color-danger-text);
+  background: rgba(255, 57, 43, 0.08);
+  border: 1px solid var(--color-danger-text);
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.field-error {
+  margin-top: var(--space-2xs);
+  color: var(--color-danger-text);
+  font-size: var(--font-size-xs);
+}
+
+/* ============================================================
+   Forms
+   ============================================================ */
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.admin-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  padding: var(--space-xl);
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.admin-form-section--danger {
+  border: 1px solid var(--color-danger);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+/* Pairs short fields side by side (SlugField's title/slug pair,
+   Projects' started/completed dates) instead of stacking every
+   field full-width — matches the reference's multi-column rows. */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+@media (max-width: 40rem) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.input--error {
+  border-color: var(--color-danger-text);
+}
+
+.input--error:hover {
+  border-color: var(--color-danger-text);
+}
+
+.form-field--checkbox label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: var(--font-weight-regular);
+}
+
+.admin-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* ============================================================
+   AdminMetadata
+   ============================================================ */
+
+.admin-metadata {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.admin-metadata > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.admin-metadata > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.admin-metadata dt {
+  color: var(--color-text-soft);
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.admin-metadata dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  text-align: right;
+}
+
+/* ============================================================
+   AdminRelationPicker
+   ============================================================ */
+
+.admin-relation-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding: var(--space-xl);
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.admin-relation-picker__empty {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+}
+
+.admin-relation-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.admin-relation-picker .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  padding: var(--space-2xs) var(--space-sm);
+
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.admin-relation-picker .chip button {
+  padding: 0;
+  color: var(--color-text-faint);
+  line-height: 1;
+}
+
+.admin-relation-picker .chip button:hover {
+  color: var(--color-danger);
+}
+
+.admin-relation-picker__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border-hairline);
+}
+
+.admin-relation-picker__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.admin-relation-picker__results li label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  padding: var(--space-xs) var(--space-sm);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  cursor: pointer;
+
+  border-radius: var(--radius-sm);
+}
+
+.admin-relation-picker__results li label:hover {
+  background: var(--color-surface-alt);
+}
+
+.admin-relation-picker__results li label span {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+/* ============================================================
+   AdminMediaPicker
+   ============================================================ */
+
+.admin-media-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding: var(--space-xl);
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.admin-media-picker__empty {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+}
+
+.admin-media-picker__selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.admin-media-picker__thumb {
+  position: relative;
+  width: 6rem;
+  height: 6rem;
+  flex-shrink: 0;
+
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.admin-media-picker__thumb[draggable="true"] {
+  cursor: grab;
+}
+
+.admin-media-picker__thumb.is-dragging {
+  opacity: 0.4;
+}
+
+.admin-media-picker__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-media-picker__placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--color-surface-alt);
+}
+
+.admin-media-picker__thumb > button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  line-height: 1;
+
+  color: #FFFFFF;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  opacity: 0.85;
+}
+
+.admin-media-picker__thumb > button:hover {
+  opacity: 1;
+  background: var(--color-danger);
+}
+
+.admin-media-picker__drag-handle {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+
+  padding: 0 0.15rem;
+
+  font-size: var(--font-size-2xs);
+  line-height: 1;
+  color: #FFFFFF;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  opacity: 0.7;
+
+  pointer-events: none;
+}
+
+.admin-media-picker__reorder {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+
+  display: flex;
+  gap: 2px;
+}
+
+.admin-media-picker__reorder button {
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  line-height: 1;
+  font-size: var(--font-size-2xs);
+
+  color: #FFFFFF;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  opacity: 0.85;
+}
+
+.admin-media-picker__reorder button:hover:not(:disabled) {
+  opacity: 1;
+  background: var(--color-brand);
+  color: var(--color-text);
+}
+
+.admin-media-picker__reorder button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.admin-media-picker__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border-hairline);
+}
+
+.admin-media-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-sm);
+
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.admin-media-picker__grid-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+
+  padding: var(--space-2xs);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+}
+
+.admin-media-picker__grid-item:hover {
+  border-color: var(--color-brand);
+}
+
+.admin-media-picker__grid-item.is-selected {
+  border-color: var(--color-brand);
+  background: var(--color-surface-alt);
+}
+
+.admin-media-picker__grid-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.admin-media-picker__grid-item .admin-media-picker__placeholder {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.admin-media-picker__grid-item span {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-faint);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   MarkdownEditor
+   ============================================================ */
+
+.markdown-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.markdown-editor__label {
+  margin-bottom: var(--space-2xs);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-faint);
+}
+
+/* Write/Preview tabs — replaced a permanent 50/50 split. Prose
+   (and markdown tables/code blocks) needs real line length to
+   write comfortably; a live side-by-side preview wasn't worth
+   halving that width for something checked occasionally, not
+   continuously. */
+.markdown-editor__tabs {
+  display: flex;
+  gap: var(--space-lg);
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.markdown-editor__tab {
+  padding: var(--space-2xs) 0;
+  margin-bottom: -1px;
+
+  color: var(--color-text-soft);
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+
+  border-bottom: 2px solid transparent;
+}
+
+.markdown-editor__tab:hover {
+  color: var(--color-text);
+}
+
+.markdown-editor__tab.is-active {
+  color: var(--color-brand-text);
+  border-bottom-color: var(--color-brand);
+}
+
+.markdown-editor__pane {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Both panes stay mounted (so textarea scroll/selection state
+   survives switching tabs) — [hidden] is what actually toggles
+   visibility, but it ties in specificity with the plain class
+   rule above and loses since ours loads after the UA stylesheet.
+   This makes the override explicit instead of relying on the tie. */
+.markdown-editor__pane[hidden] {
+  display: none;
+}
+
+.markdown-editor__toolbar {
+  margin-bottom: var(--space-xs);
+}
+
+.markdown-editor__pane textarea {
+  min-height: 28rem;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-sm);
+}
+
+.markdown-editor__preview-body {
+  min-height: 28rem;
+  padding: var(--space-md);
+
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.markdown-editor__preview-body > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-editor__empty {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-style: italic;
+}
+
+.markdown-editor__media-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  margin-bottom: var(--space-sm);
+  padding: var(--space-md);
+
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.markdown-editor__media-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-sm);
+
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.markdown-editor__media-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+
+  padding: var(--space-2xs);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+}
+
+.markdown-editor__media-item:hover {
+  border-color: var(--color-brand);
+}
+
+.markdown-editor__media-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.markdown-editor__media-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.markdown-editor__media-item span {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-faint);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Admin listing tables
+   globals.css applies zebra striping to every table by default;
+   the reference admin tables are hairline-only, not striped.
+   Overridden off here, scoped to admin listings.
+
+   Row actions use .btn-icon (already defined in globals.css)
+   for the actual button/link — this file only lays out the
+   wrapper. No color variant per icon (edit/delete/etc. all read
+   the same neutral gray in the reference — confirmed, not an
+   oversight).
+   ============================================================ */
+
+.admin-page__content {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+/* The empty-state message (rendered instead of a table/grid) is
+   a bare <p> direct child — no cell padding to inherit from a
+   table, so it sat flush against the card border. One rule
+   covers every model's "No X found." message, table-based or
+   media-grid alike, since media-grid is this same element. */
+.admin-page__content > p {
+  margin: 0;
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+  color: var(--color-text-faint);
+}
+
+.admin-page__content table {
+  margin: 0;
+}
+
+.admin-page__content tbody tr:nth-child(even) {
+  background: none;
+}
+
+.admin-page__content tbody td:first-child {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.admin-page__content tbody td:first-child a {
+  color: var(--color-text);
+}
+
+.admin-page__content tbody td:first-child a:hover {
+  color: var(--color-brand-text);
+}
+
+.admin-page__content tbody td:first-child code {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-faint);
+  background: none;
+  padding: 0;
+}
+
+.admin-page__content tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-page__deleted-label {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}
+
+/* Optional per-row cover thumbnail (Projects listing only, so
+   far — the one model with real cover imagery). A dedicated
+   narrow column rather than folded into the name cell, so it
+   doesn't push row height around when some rows have no cover. */
+.admin-page__thumb-cell {
+  width: 3rem;
+}
+
+.admin-page__thumb-header {
+  width: 3rem;
+  color: var(--color-text-faint);
+}
+
+.admin-page__thumb-header svg {
+  display: block;
+}
+
+.admin-page__thumb {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+
+.admin-page__thumb--empty {
+  background: var(--color-surface-alt);
+}
+
+/* Per-status color — text only, no filled badge, so it reads
+   inline with the rest of the row instead of as a separate
+   chip. Semantic, not the brand accent: idea/paused/completed/
+   abandoned are lifecycle states, not "this is brand-colored". */
+.project-status--idea {
+  color: var(--color-info-text);
+}
+
+.project-status--active {
+  color: var(--color-success-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.project-status--paused {
+  color: var(--color-warning-text);
+}
+
+.project-status--completed {
+  color: var(--color-accent-blue-text);
+}
+
+.project-status--abandoned {
+  color: var(--color-danger-text);
+}
+
+/* Same idea as .project-status, for Articles/Notes — both use
+   the same ContentStatus enum (draft/published/archived), so one
+   shared class instead of two near-identical sets. Maps onto the
+   same three-point scale as projects: not-yet-live → live →
+   retired-but-fine, i.e. info → success → accent-blue. */
+.content-status--draft {
+  color: var(--color-info-text);
+}
+
+.content-status--published {
+  color: var(--color-success-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.content-status--archived {
+  color: var(--color-accent-blue-text);
+}
+
+.admin-page__row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.admin-page__row-actions form {
+  display: contents;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+
+  color: var(--color-text-soft);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-icon:hover {
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+  border-color: var(--color-border-strong);
+}
+
+.admin-badge {
+  display: inline-block;
+  margin-left: var(--space-xs);
+  padding: 0.1em 0.5em;
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+
+  border-radius: var(--radius-sm);
+}
+
+.admin-badge--deleted {
+  color: var(--color-danger-text);
+  background: rgba(255, 57, 43, 0.1);
+}
+
+/* ============================================================
+   Media grid / cards
+   ============================================================ */
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-lg);
+}
+
+.media-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding: var(--space-md);
+
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.media-card--deleted {
+  opacity: 0.55;
+}
+
+.media-card > a:first-child img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.media-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+
+  background: var(--color-surface-alt);
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.media-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-sm);
+}
+
+.media-card__info > a:first-child {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.media-card__info > a:first-child:hover {
+  color: var(--color-brand-text);
+}
+
+.media-card__info > div {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.media-card__status {
+  color: var(--color-danger-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.media-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border-hairline);
+}
+
+.media-card__actions form {
+  display: contents;
+}
+
+.media-snippet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  padding: var(--space-xs) var(--space-sm);
+
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-sm);
+}
+
+.media-snippet code {
+  flex: 1;
+  min-width: 0;
+
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-soft);
+  background: none;
+  padding: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-snippet button {
+  flex-shrink: 0;
+  padding: var(--space-2xs) var(--space-sm);
+
+  font-size: var(--font-size-2xs);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.media-snippet button:hover {
+  border-color: var(--color-brand);
+}
+
+/* ============================================================
+   Media edit — large preview
+   ============================================================ */
+
+.media-edit-preview {
+  max-height: 20rem;
+  width: auto;
+
+  object-fit: contain;
+
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+/* ============================================================
+   Dev grid overlay
+   Toggled by DevGridOverlay.tsx (press "g") — not shipped to
+   production. 8px lines, matching the design spec's grid unit.
+   ============================================================ */
+
+.dev-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-tooltip);
+  pointer-events: none;
+
+  background-image:
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--color-brand) 45%, transparent) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-brand) 45%, transparent) 0 1px, transparent 1px 8px);
+}

@@ -1,0 +1,632 @@
+/* ============================================================
+   neoweb front-end — site-only styles
+
+   Color/spacing/radius are shared with admin via globals.css
+   (real joshwcomeau.com data: brand/accent/ink, plus derived
+   surfaces/borders) — this file only adds what globals.css
+   doesn't already cover: a front-only reading type scale (below),
+   and every real content/nav class actually used by the site
+   pages, none of which had CSS until this pass.
+   ============================================================ */
+
+:root {
+
+  /* ----------------------------------------------------------
+     Reading type scale — front-only, distinct from globals.css's
+     14px admin/dashboard scale. Chrome elements (meta-line, nav,
+     tags) still borrow globals.css's --font-size-2xs/-xs +
+     --font-mono + --tracking-wide unchanged — same mono-chrome /
+     sans-content split already established for admin.
+     ---------------------------------------------------------- */
+
+  --font-size-content: 1.125rem;      /* 18px — body copy */
+  --line-height-content: 1.75rem;     /* 28px */
+
+  --font-size-content-lg: 1.25rem;    /* 20px — excerpts/lead paragraphs */
+  --line-height-content-lg: 2rem;     /* 32px */
+
+  --font-size-title: 2.5rem;          /* 40px — article/project/note H1 */
+  --line-height-title: 2.875rem;      /* 46px */
+
+  --font-size-page-title: 2rem;       /* 32px — index page H1 ("Articles") */
+  --line-height-page-title: 2.5rem;   /* 40px */
+
+  --font-size-content-h2: 1.75rem;    /* 28px — markdown h2 */
+  --line-height-content-h2: 2.25rem;  /* 36px */
+
+  --font-size-content-h3: 1.375rem;   /* 22px — markdown h3 */
+  --line-height-content-h3: 1.875rem; /* 30px */
+
+  --font-size-content-h4: 1.125rem;   /* 18px — markdown h4, semibold only,
+                                          no size jump from body */
+  --line-height-content-h4: 1.75rem;  /* 28px */
+
+  --content-measure: 44rem;           /* ~704px reading column */
+}
+
+
+/* ============================================================
+   Base
+   ============================================================ */
+
+body {
+  background: var(--color-page);
+  color: var(--color-text);
+  font-size: var(--font-size-content);
+  line-height: var(--line-height-content);
+}
+
+a {
+  color: var(--color-brand-text);
+}
+
+a:hover {
+  color: var(--color-brand);
+}
+
+
+/* ============================================================
+   Layout shell — every real content page
+   ============================================================ */
+
+.content-page {
+  max-width: var(--content-measure);
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--space-lg);
+}
+
+.content-list-section {
+  margin-top: var(--space-2xl);
+}
+
+
+/* ============================================================
+   Meta-line — the mono/uppercase/tracked eyebrow used by every
+   list and detail page header (MetaLine.tsx, plus hand-rolled
+   identically in list-page headers). Completely unstyled until
+   now despite being used everywhere.
+   ============================================================ */
+
+.meta-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+
+  margin-bottom: var(--space-sm);
+}
+
+
+/* ============================================================
+   Content headers — ArticleHeader / ProjectHeader / NoteHeader.
+   One shared ruleset: same H1 treatment and spacing regardless
+   of content type.
+   ============================================================ */
+
+.article-header,
+.project-header-content,
+.note-header {
+  margin-bottom: var(--space-2xl);
+}
+
+.article-header h1,
+.project-header-content h1,
+.note-header h1 {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-bold);
+  margin: 0 0 var(--space-md);
+}
+
+.article-excerpt,
+.project-excerpt {
+  font-size: var(--font-size-content-lg);
+  line-height: var(--line-height-content-lg);
+  color: var(--color-text-soft);
+  margin: 0;
+}
+
+
+/* ============================================================
+   Index page headers (Articles / Projects / Notes / Category /
+   Tag list pages)
+   ============================================================ */
+
+.page-title {
+  font-size: var(--font-size-page-title);
+  line-height: var(--line-height-page-title);
+  font-weight: var(--font-weight-bold);
+  margin: 0 0 var(--space-sm);
+}
+
+.page-introduction {
+  font-size: var(--font-size-content-lg);
+  line-height: var(--line-height-content-lg);
+  color: var(--color-text-soft);
+  max-width: 38rem;
+  margin: 0;
+}
+
+
+/* ============================================================
+   Content lists — ContentList.tsx and ActivityFeed.tsx share
+   this exact markup/class shape, just different data adapters.
+   ============================================================ */
+
+.content-list-empty {
+  color: var(--color-text-faint);
+  font-style: italic;
+}
+
+.content-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-list-item {
+  padding-block: var(--space-lg);
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.content-list-item:first-child {
+  padding-top: 0;
+}
+
+.content-list-item h2 {
+  font-size: var(--font-size-content-h2);
+  line-height: var(--line-height-content-h2);
+  margin: 0 0 var(--space-2xs);
+}
+
+.content-list-item h2 a {
+  color: var(--color-text);
+}
+
+.content-list-item h2 a:hover {
+  color: var(--color-brand-text);
+}
+
+.content-list-item p {
+  color: var(--color-text-soft);
+  margin: 0;
+}
+
+.content-list-meta {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+  margin-bottom: var(--space-2xs);
+}
+
+
+/* ============================================================
+   Related content sections (Tags/Projects/Articles/Categories
+   blocks on detail pages) + tag chips
+   ============================================================ */
+
+.content-reading + .article-meta-section,
+.article-meta-section + .article-meta-section {
+  margin-top: var(--space-2xl);
+}
+
+.article-meta-section {
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border-hairline);
+}
+
+.article-meta-section h2 {
+  font-size: var(--font-size-content-h3);
+  line-height: var(--line-height-content-h3);
+  margin: 0 0 var(--space-sm);
+}
+
+.related-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taxonomy-description {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-content);
+  margin: var(--space-2xs) 0 0;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-list a {
+  display: inline-flex;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2xs) var(--space-sm);
+  text-decoration: none;
+}
+
+.tag-list a:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand-text);
+}
+
+
+/* ============================================================
+   Content body — the actual rendered markdown (Markdown.tsx).
+   Highest-leverage rules here: every article/project/note routes
+   through this. Paragraphs/lists/code/links/hr already work via
+   globals.css's base layer and need no override.
+   ============================================================ */
+
+.content-body h2 {
+  font-size: var(--font-size-content-h2);
+  line-height: var(--line-height-content-h2);
+  margin: var(--space-2xl) 0 var(--space-md);
+}
+
+.content-body h3 {
+  font-size: var(--font-size-content-h3);
+  line-height: var(--line-height-content-h3);
+  margin: var(--space-xl) 0 var(--space-sm);
+}
+
+.content-body h4 {
+  font-size: var(--font-size-content-h4);
+  line-height: var(--line-height-content-h4);
+  font-weight: var(--font-weight-semibold);
+  margin: var(--space-lg) 0 var(--space-sm);
+}
+
+.content-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  margin-block: var(--space-lg);
+}
+
+.content-body pre {
+  max-width: 100%;
+}
+
+.content-body blockquote {
+  font-style: italic;
+  color: var(--color-text-soft);
+  border-left: 2px solid var(--color-border-strong);
+  margin: var(--space-lg) 0;
+  padding-left: var(--space-md);
+}
+
+.content-body table tbody tr:nth-child(even) {
+  /* globals.css zebra-stripes tables by default (a dashboard/data
+     convention) — disabled inside prose, where it reads as noise. */
+  background: none;
+}
+
+.content-body table th,
+.content-body table td {
+  border: 1px solid var(--color-border-hairline);
+}
+
+
+/* ============================================================
+   Site header / footer chrome — same mono/uppercase/tracked
+   convention as admin's sidebar links.
+   ============================================================ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.site-header-inner {
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-logo {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+.site-nav-link {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+  text-decoration: none;
+}
+
+.site-nav-link:hover {
+  color: var(--color-brand-text);
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border-hairline);
+  padding-block: var(--space-xl);
+}
+
+.site-footer-inner {
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-faint);
+}
+
+
+/* ============================================================
+   /design — color section (the real deliverable right now)
+   ============================================================ */
+
+.design-page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-lg);
+}
+
+.design-header {
+  margin-bottom: var(--space-2xl);
+}
+
+.technical-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+  margin: 0 0 var(--space-sm);
+}
+
+.design-introduction {
+  color: var(--color-text-soft);
+  max-width: 40rem;
+}
+
+.design-section {
+  padding: var(--space-2xl) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.design-section-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+
+  margin-bottom: var(--space-lg);
+}
+
+.design-section-label span:first-child {
+  color: var(--color-brand-text);
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-md);
+}
+
+.color-swatch {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.color-swatch-sample {
+  height: 4.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.color-swatch-info {
+  padding: var(--space-xs) var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.color-swatch-info strong {
+  font-size: var(--font-size-sm);
+}
+
+.color-swatch-info span {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-soft);
+}
+
+
+/* ============================================================
+   /design — demo-only sandbox sections (PLACEHOLDER)
+   These are the /design page's own leftover demo blocks (a music
+   track-list, a generic form) — not real site content and not
+   covered by the real type scale/content rules above. Kept
+   minimal on purpose since they don't correspond to an actual
+   page anywhere else in the site.
+   ============================================================ */
+
+.type-specimen,
+.article-test,
+.project-test,
+.track-list,
+.control-test,
+.technical-test {
+  color: var(--color-text);
+}
+
+.type-specimen {
+  margin-bottom: var(--space-lg);
+}
+
+.specimen-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+  margin-bottom: var(--space-2xs);
+}
+
+.article-test,
+.project-test {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+
+.article-meta,
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-soft);
+}
+
+.article-rule {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+
+.article-details,
+.project-specs {
+  display: flex;
+  gap: var(--space-lg);
+  margin-top: var(--space-md);
+  font-size: var(--font-size-sm);
+}
+
+.project-specs > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.project-specs span {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-soft);
+  text-transform: uppercase;
+}
+
+.track-list > div {
+  display: flex;
+  gap: var(--space-md);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--color-border-hairline);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.control-test {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 24rem;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.control-row input,
+.control-row select,
+.control-row textarea {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-sm);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.button-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.button-row button {
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-brand);
+  color: var(--color-text-on-brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button-row .button-secondary {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.technical-test pre {
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.technical-test code {
+  font-family: var(--font-mono);
+  background: var(--color-surface-alt);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+}
