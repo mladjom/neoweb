@@ -576,6 +576,39 @@ export async function getMediaVariants(
   return result.rows;
 }
 
+/**
+ * Given a set of variant storage_paths (as referenced by pasted
+ * markdown image URLs), returns every 'full' variant belonging to
+ * the same media rows — i.e. all the responsive siblings, not just
+ * the ones that were pasted. One round trip regardless of how many
+ * images/widths a piece of content references.
+ */
+export async function getFullVariantsForStoragePaths(
+  storagePaths: string[],
+): Promise<MediaVariantRow[]> {
+  if (storagePaths.length === 0) {
+    return [];
+  }
+
+  const result = await db.query<MediaVariantRow>(
+    `
+      SELECT
+        ${MEDIA_VARIANT_COLUMNS}
+      FROM media_variants mv
+      WHERE mv.variant = 'full'
+        AND mv.media_id IN (
+          SELECT DISTINCT media_id
+          FROM media_variants
+          WHERE storage_path = ANY($1)
+        )
+      ORDER BY mv.width ASC
+    `,
+    [storagePaths],
+  );
+
+  return result.rows;
+}
+
 export async function getMediaVariant(
   mediaId: string,
   variant: 'thumb' | 'full',

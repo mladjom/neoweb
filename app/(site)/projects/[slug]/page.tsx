@@ -4,7 +4,7 @@ import Markdown from '@/components/content/Markdown';
 import { ProjectHeader } from '@/components/content/ProjectHeader';
 import { TagList } from '@/components/content/TagList';
 import {
-  getProjectBySlug,
+  getPublishedProjectBySlug,
   getProjectArticles,
   getProjectCategories,
   getProjectTags,
@@ -24,7 +24,7 @@ export default async function ProjectPage({
 }: ProjectPageProps) {
   const { slug } = await params;
 
-  const project = await getProjectBySlug(slug);
+  const project = await getPublishedProjectBySlug(slug);
 
   if (!project) {
     notFound();

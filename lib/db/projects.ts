@@ -1,6 +1,7 @@
 import type {
   ArticleRow,
   CategoryRow,
+  ContentStatus,
   ProjectRow,
   ProjectStatus,
   TagRow,
@@ -32,9 +33,11 @@ export class RestoreConflictError extends Error {}
  * Project reads
  *   getProjectById
  *   getProjectBySlug
+ *   getPublishedProjectBySlug
  *   listProjects
  *   listAllProjects
  *   listActiveProjects
+ *   listPublishedProjects
  *   listDeletedProjects
  *
  * Project writes
@@ -85,7 +88,7 @@ export async function getProjectById(
     `
       SELECT
         id, author_id, name, slug, short_description, description,
-        status, started_at, completed_at, created_at, updated_at,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
         deleted_at
       FROM projects
       WHERE id = $1
@@ -104,10 +107,34 @@ export async function getProjectBySlug(
     `
       SELECT
         id, author_id, name, slug, short_description, description,
-        status, started_at, completed_at, created_at, updated_at,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
         deleted_at
       FROM projects
       WHERE slug = $1
+        AND deleted_at IS NULL
+    `,
+    [slug],
+  );
+
+  return result.rows[0] ?? null;
+}
+
+// Public-facing lookup — unlike getProjectBySlug, only ever returns a
+// published, non-deleted row. The site's detail page must use this, not
+// the unfiltered version, or a draft/archived/deleted project stays
+// reachable by anyone who has (or guesses) its slug.
+export async function getPublishedProjectBySlug(
+  slug: string,
+): Promise<ProjectRow | null> {
+  const result = await db.query<ProjectRow>(
+    `
+      SELECT
+        id, author_id, name, slug, short_description, description,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
+        deleted_at
+      FROM projects
+      WHERE slug = $1
+        AND publish_status = 'published'
         AND deleted_at IS NULL
     `,
     [slug],
@@ -124,7 +151,7 @@ export async function listProjects(
     `
       SELECT
         id, author_id, name, slug, short_description, description,
-        status, started_at, completed_at, created_at, updated_at,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
         deleted_at
       FROM projects
       WHERE deleted_at IS NULL
@@ -154,7 +181,7 @@ export async function listAllProjects(
     `
       SELECT
         id, author_id, name, slug, short_description, description,
-        status, started_at, completed_at, created_at, updated_at,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
         deleted_at
       FROM projects
       ORDER BY created_at DESC
@@ -175,10 +202,36 @@ export async function listActiveProjects(
     `
       SELECT
         id, author_id, name, slug, short_description, description,
-        status, started_at, completed_at, created_at, updated_at,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
         deleted_at
       FROM projects
       WHERE status = 'active'
+        AND deleted_at IS NULL
+      ORDER BY created_at DESC
+      LIMIT $1
+      OFFSET $2
+    `,
+    [limit, offset],
+  );
+
+  return result.rows;
+}
+
+// Public-facing listing — the site's /projects page must use this, not
+// listProjects() (which returns every non-deleted project regardless of
+// publish_status).
+export async function listPublishedProjects(
+  limit = 20,
+  offset = 0,
+): Promise<ProjectRow[]> {
+  const result = await db.query<ProjectRow>(
+    `
+      SELECT
+        id, author_id, name, slug, short_description, description,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
+        deleted_at
+      FROM projects
+      WHERE publish_status = 'published'
         AND deleted_at IS NULL
       ORDER BY created_at DESC
       LIMIT $1
@@ -206,7 +259,7 @@ export async function listDeletedProjects(
     `
       SELECT
         id, author_id, name, slug, short_description, description,
-        status, started_at, completed_at, created_at, updated_at,
+        status, publish_status, started_at, completed_at, created_at, updated_at,
         deleted_at
       FROM projects
       WHERE deleted_at IS NOT NULL
@@ -236,6 +289,7 @@ export async function createProject(params: {
   shortDescription?: string | null;
   description?: string;
   status?: ProjectStatus;
+  publishStatus?: ContentStatus;
   startedAt?: string | null;
   completedAt?: string | null;
 }): Promise<ProjectRow> {
@@ -244,9 +298,9 @@ export async function createProject(params: {
       `
         INSERT INTO projects (
           author_id, name, slug, short_description,
-          description, status, started_at, completed_at
+          description, status, publish_status, started_at, completed_at
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *
       `,
       [
@@ -256,6 +310,9 @@ export async function createProject(params: {
         params.shortDescription ?? null,
         params.description ?? '',
         params.status ?? 'idea',
+        // Never auto-publish — a project only goes public once
+        // explicitly set to 'published' on the edit page.
+        params.publishStatus ?? 'draft',
         params.startedAt ?? null,
         params.completedAt ?? null,
       ],
@@ -288,6 +345,7 @@ export async function updateProject(
     shortDescription: string | null;
     description: string;
     status: ProjectStatus;
+    publishStatus: ContentStatus;
     startedAt: string | null;
     completedAt: string | null;
   },
@@ -302,8 +360,9 @@ export async function updateProject(
           short_description = $4,
           description = $5,
           status = $6,
-          started_at = $7,
-          completed_at = $8,
+          publish_status = $7,
+          started_at = $8,
+          completed_at = $9,
           updated_at = NOW()
         WHERE id = $1
           AND deleted_at IS NULL
@@ -316,6 +375,7 @@ export async function updateProject(
         params.shortDescription,
         params.description,
         params.status,
+        params.publishStatus,
         params.startedAt,
         params.completedAt,
       ],

@@ -15,7 +15,15 @@ const WIDTHS = [480, 800, 1600] as const;
 const THUMB_WIDTH = 320;
 const WEBP_QUALITY = 80;
 
-const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+/*
+ * Shared with next.config.ts's Server Action bodySizeLimit via the
+ * same MAX_UPLOAD_MB env var. nginx's client_max_body_size
+ * (nginx/conf.d/neoweb.conf) is a separate process reading a static
+ * config file and can't pull from this env var without switching to
+ * nginx's envsubst-template mechanism; keep it in sync by hand.
+ */
+const MAX_UPLOAD_MB = Number(process.env.MAX_UPLOAD_MB ?? 12);
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 const ACCEPTED_MIME_TYPES = [
   'image/jpeg',

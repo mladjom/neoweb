@@ -15,6 +15,7 @@ import AdminMediaPicker from '@/components/admin/AdminMediaPicker';
 import SlugField from '@/components/admin/SlugField';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { formatDate } from '@/lib/format/date';
 
 import {
   getProjectById,
@@ -36,7 +37,7 @@ import {
 
 import { toMediaPickerItem } from '@/lib/media/variant-utils';
 
-import type { ProjectStatus } from '@/lib/db/types';
+import type { ContentStatus, ProjectStatus } from '@/lib/db/types';
 
 import { getFormIds } from '@/lib/forms';
 
@@ -61,6 +62,12 @@ const projectStatuses: ProjectStatus[] = [
   'paused',
   'completed',
   'abandoned',
+];
+
+const projectPublishStatuses: ContentStatus[] = [
+  'draft',
+  'published',
+  'archived',
 ];
 
 async function updateProjectAction(
@@ -92,6 +99,10 @@ async function updateProjectAction(
     formData.get('status') ?? 'idea',
   );
 
+  const publishStatus = String(
+    formData.get('publishStatus') ?? 'draft',
+  );
+
   const startedAt = String(
     formData.get('startedAt') ?? '',
   ).trim();
@@ -114,6 +125,7 @@ async function updateProjectAction(
     name: required(name),
     slug: required(slug),
     status: oneOf(status, projectStatuses),
+    publishStatus: oneOf(publishStatus, projectPublishStatuses),
   });
 
   if (!validation.valid) {
@@ -135,6 +147,7 @@ async function updateProjectAction(
       shortDescription: shortDescription || null,
       description,
       status: status as ProjectStatus,
+      publishStatus: publishStatus as ContentStatus,
       startedAt: startedAt || null,
       completedAt: completedAt || null,
     });
@@ -297,6 +310,25 @@ export default async function EditProjectPage({
         </section>
 
         <AdminSelect
+          title={t('form.publishing')}
+          id="publishStatus"
+          name="publishStatus"
+          label={t('form.publishStatus')}
+          value={project.publish_status}
+          options={projectPublishStatuses.map((publishStatus) => ({
+            value: publishStatus,
+            label: t(`publishStatus.${publishStatus}`),
+          }))}
+        />
+
+        <AdminFieldError
+          field="publishStatus"
+          messages={{
+            invalid: t('errors.invalidPublishStatus'),
+          }}
+        />
+
+        <AdminSelect
           title={t('form.lifecycle')}
           id="status"
           name="status"
@@ -326,13 +358,7 @@ export default async function EditProjectPage({
                 id="startedAt"
                 name="startedAt"
                 type="date"
-                defaultValue={
-                  project.started_at
-                    ? new Date(project.started_at)
-                        .toISOString()
-                        .slice(0, 10)
-                    : ''
-                }
+                defaultValue={formatDate(project.started_at) ?? ''}
               />
             </div>
 
@@ -345,13 +371,7 @@ export default async function EditProjectPage({
                 id="completedAt"
                 name="completedAt"
                 type="date"
-                defaultValue={
-                  project.completed_at
-                    ? new Date(project.completed_at)
-                        .toISOString()
-                        .slice(0, 10)
-                    : ''
-                }
+                defaultValue={formatDate(project.completed_at) ?? ''}
               />
 
               <AdminFieldError

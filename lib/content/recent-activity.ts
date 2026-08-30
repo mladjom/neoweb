@@ -1,6 +1,6 @@
 import { listPublishedArticles } from '@/lib/db/articles';
 import { listPublishedNotes } from '@/lib/db/notes';
-import { listProjects } from '@/lib/db/projects';
+import { listPublishedProjects } from '@/lib/db/projects';
 
 export type ActivityItem = {
   kind: 'ARTICLE' | 'PROJECT' | 'NOTE';
@@ -18,7 +18,7 @@ export async function getRecentActivity(limit = 12): Promise<ActivityItem[]> {
   const [articles, notes, projects] = await Promise.all([
     listPublishedArticles(limit),
     listPublishedNotes(limit),
-    listProjects(limit),
+    listPublishedProjects(limit),
   ]);
 
   const items: ActivityItem[] = [
@@ -39,9 +39,8 @@ export async function getRecentActivity(limit = 12): Promise<ActivityItem[]> {
         href: `/notes/${note.slug}`,
         date: note.published_at as Date,
       })),
-    // Projects have no publish gate — sorted by created_at, not
-    // updated_at, so a minor edit doesn't resurface an old project as
-    // "new" in the feed.
+    // Sorted by created_at, not updated_at, so a minor edit doesn't
+    // resurface an old project as "new" in the feed.
     ...projects.map((project) => ({
       kind: 'PROJECT' as const,
       title: project.name,

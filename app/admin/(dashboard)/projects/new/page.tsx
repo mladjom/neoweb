@@ -61,6 +61,9 @@ async function createProjectAction(
       shortDescription: null,
       description: '',
       status: 'idea',
+      // Never public on creation — must be explicitly published
+      // on the edit page.
+      publishStatus: 'draft',
       startedAt: null,
       completedAt: null,
     });

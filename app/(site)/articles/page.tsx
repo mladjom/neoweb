@@ -1,5 +1,6 @@
 import { listPublishedArticles } from '@/lib/db/articles';
 import { ContentList } from '@/components/content/ContentList';
+import { formatDate } from '@/lib/format/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,9 +33,7 @@ export default async function ArticlesPage() {
             title: article.title,
             href: `/articles/${article.slug}`,
             excerpt: article.excerpt,
-            meta: article.published_at
-              ? new Date(article.published_at).toISOString().slice(0, 10)
-              : undefined,
+            meta: formatDate(article.published_at) ?? undefined,
           }))}
         />
       </div>

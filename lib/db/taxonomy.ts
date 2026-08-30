@@ -382,6 +382,10 @@ export async function getCategoryArticles(
 }
 
 
+// Public-facing — published, non-deleted projects only. Previously had
+// no filter at all (unlike getCategoryArticles' status = 'published'),
+// so a draft/archived/deleted project stayed reachable through its
+// category page even with the main /projects listing gated.
 export async function getCategoryProjects(
   categoryId: string,
 ): Promise<ProjectRow[]> {
@@ -395,14 +399,18 @@ export async function getCategoryProjects(
         p.short_description,
         p.description,
         p.status,
+        p.publish_status,
         p.started_at,
         p.completed_at,
         p.created_at,
-        p.updated_at
+        p.updated_at,
+        p.deleted_at
       FROM projects p
       INNER JOIN project_categories pc
         ON pc.project_id = p.id
       WHERE pc.category_id = $1
+        AND p.publish_status = 'published'
+        AND p.deleted_at IS NULL
       ORDER BY p.created_at DESC
     `,
     [categoryId],
@@ -442,6 +450,8 @@ export async function getTagArticles(
 }
 
 
+// Public-facing — published, non-deleted projects only. See
+// getCategoryProjects for why the filter matters.
 export async function getTagProjects(
   tagId: string,
 ): Promise<ProjectRow[]> {
@@ -455,14 +465,18 @@ export async function getTagProjects(
         p.short_description,
         p.description,
         p.status,
+        p.publish_status,
         p.started_at,
         p.completed_at,
         p.created_at,
-        p.updated_at
+        p.updated_at,
+        p.deleted_at
       FROM projects p
       INNER JOIN project_tags pt
         ON pt.project_id = p.id
       WHERE pt.tag_id = $1
+        AND p.publish_status = 'published'
+        AND p.deleted_at IS NULL
       ORDER BY p.created_at DESC
     `,
     [tagId],

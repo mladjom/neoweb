@@ -129,6 +129,8 @@
         "slug": "Slug",
         "shortDescription": "Short description",
         "description": "Description",
+        "publishing": "Publishing",
+        "publishStatus": "Publish status",
         "lifecycle": "Lifecycle",
         "status": "Status",
         "dates": "Dates",
@@ -170,9 +172,15 @@
         "completed": "Completed",
         "abandoned": "Abandoned"
       },
+      "publishStatus": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
       "list": {
         "cover": "Cover",
         "name": "Name",
+        "publishStatus": "Published",
         "status": "Status",
         "started": "Started",
         "completed": "Completed",
@@ -197,7 +205,8 @@
         "notFound": "This project could not be found.",
         "nameRequired": "Name is required.",
         "slugRequired": "Slug is required.",
-        "invalidStatus": "Invalid project status."
+        "invalidStatus": "Invalid project status.",
+        "invalidPublishStatus": "Invalid publish status."
       },
       "filters": {
         "label": "Show",

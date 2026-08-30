@@ -236,7 +236,7 @@ Applied via:
 
 ### Content tables
 
-- `articles`, `projects`, `notes` — the three content types. Articles/Notes share the same `draft/published/archived` status enum; Projects has its own lifecycle (`idea/active/paused/completed/abandoned`) plus `started_at`/`completed_at` date range.
+- `articles`, `projects`, `notes` — the three content types. Articles/Notes/Projects all carry the same `draft/published/archived` visibility status (`status` on articles/notes, `publish_status` on projects — a project is never public until explicitly published, regardless of its lifecycle stage). Projects additionally has its own lifecycle field (`status`: `idea/active/paused/completed/abandoned`) plus `started_at`/`completed_at` date range — orthogonal to publish_status, since "what stage is this project at" and "is this ready to show the world" are independent decisions.
 - `categories` — self-referential (`parent_id`), one level of hierarchy supported, cycle prevention is manual (name-only exclusion of self, not full descendant-chain checking — deferred until it's actually needed).
 - `tags` — flat, no hierarchy.
 - `media` — images only, for now. `storage_path` (full 1600px derivative) and `thumb_path` (320px) are both `NOT NULL UNIQUE`. `alt_text` is `NOT NULL DEFAULT ''` — empty string is legitimate (decorative images), enforced as "must be present, never ambiguous with null," not "must be non-empty." `mime_type` is constrained to always be `'image/webp'`, since the pipeline converts everything on ingest regardless of source format.
@@ -251,7 +251,7 @@ Applied via:
 ### Important PostgreSQL / TypeScript decisions
 
 - `BIGINT` → `string` at the `pg` boundary.
-- `DATE` columns are documented as strings at the `pg` boundary — **note:** `ProjectRow`'s `started_at`/`completed_at` are currently typed `Date | null` in `types.ts`, which doesn't match this. Known inconsistency, worth fixing; page code defensively uses `String(value).slice(0, 10)` rather than `Date` methods to stay correct either way in the meantime.
+- `DATE` columns → JS `Date` at the `pg` boundary, same as `TIMESTAMPTZ` — verified directly against the live DB (no custom type parser is registered in `lib/db/client.ts`, so `pg`'s default `date` parsing applies). `ProjectRow`'s `started_at`/`completed_at: Date | null` is correct as typed; format them with `lib/format/date.ts`'s `formatDate()` rather than hand-rolling `new Date(value).toISOString().slice(0, 10)` at each call site.
 - `TIMESTAMPTZ` → JS `Date`.
 - All queries use `$1`/`$2` parameters, never string interpolation — except `lib/db/relations.ts`'s `syncRelation`, where `table`/column names are interpolated. That's safe **only** because those values are always hardcoded string literals passed by typed wrapper functions, never user input. See the comment in that file — don't change this function to accept a dynamic table name without re-deriving why the current version is safe.
 
@@ -366,12 +366,13 @@ In progress.
 
 - Authentication (Argon2id, server-side sessions, admin login/logout, `requireAdmin()`)
 - Article authoring — full CRUD, Markdown + live preview, relations to projects/categories/tags/notes
-- Project authoring — full CRUD, lifecycle status, date range, relations to articles/categories/tags/notes
+- Project authoring — full CRUD, lifecycle status, `publish_status` (draft/published/archived, independent of lifecycle — a project is never public until explicitly published), date range, relations to articles/categories/tags/notes
 - Notes authoring — full CRUD, standalone (no taxonomy relations by design — see Development Principles)
 - Taxonomy administration — Categories (with parent hierarchy) and Tags, separate list/new/edit pages each, mirroring Articles/Projects
 - Reusable admin form system — `AdminForm` + context-based field error display, checkbox groups, select, metadata, slug field, form actions
 - `lib/db/relations.ts` — shared `syncRelation()` helper, all many-to-many writes across the codebase now go through it
 - Media — upload, WebP conversion, responsive derivative generation, alt-text workflow, media library grid with copy-to-clipboard snippets. Functional end to end, styling and translations deliberately deferred (see Next).
+- Responsive `srcset` rendering for markdown-embedded images — `components/content/Markdown.tsx` resolves each pasted `/media/...` URL against `media_variants` (one batched query per render) and emits a real `srcset` from whatever widths actually exist for that image, rather than guessing a fixed 480/800/1600 pattern.
 
 ### Not started
 
@@ -380,7 +381,6 @@ In progress.
 - Real public content (the flagship LT1074CT1 article)
 - Testing/hardening
 - `article_media`/`project_media` auto-sync from markdown content
-- Responsive `srcset` rendering on the public site
 - Category cycle prevention beyond self-reference (A→B→A not currently blocked)
 - Media delete (no delete anywhere in the content system yet, by consistent choice, not oversight)
 

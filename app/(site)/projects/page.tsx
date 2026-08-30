@@ -1,10 +1,10 @@
 import { ContentList } from '@/components/content/ContentList';
-import { listProjects } from '@/lib/db/projects';
+import { listPublishedProjects } from '@/lib/db/projects';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProjectsPage() {
-  const projects = await listProjects();
+  const projects = await listPublishedProjects();
 
   return (
     <div className="content-page">

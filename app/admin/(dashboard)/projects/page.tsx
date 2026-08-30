@@ -139,6 +139,7 @@ export default async function AdminProjectsPage({
                   <span className="sr-only">{t('list.cover')}</span>
                 </th>
                 <th scope="col">{t('list.name')}</th>
+                <th scope="col">{t('list.publishStatus')}</th>
                 <th scope="col">{t('list.status')}</th>
                 <th scope="col">{t('list.started')}</th>
                 <th scope="col">{t('list.completed')}</th>
@@ -183,6 +184,12 @@ export default async function AdminProjectsPage({
                       <div>
                         <code>{project.slug}</code>
                       </div>
+                    </td>
+
+                    <td>
+                      <span className={`content-status content-status--${project.publish_status}`}>
+                        {t(`publishStatus.${project.publish_status}`)}
+                      </span>
                     </td>
 
                     <td>
